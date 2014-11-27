@@ -1,6 +1,6 @@
-# Créer une application Heroku
+# 1. Créer une application Heroku
 
-## 1. Prérequis
+## 1.1. Prérequis
 
 Prérequis en local :
 * bundler 1.2.0 minimum
@@ -10,11 +10,11 @@ Prérequis du projet :
 * un dépôt Github < 600Mo (fair use) : on devrait être à ~10Mo
 * un slug < 300Mo : on devrait être à ~50Mo
 
-## 2. Créer un compte sur Heroku
+## 1.2. Créer un compte sur Heroku
 
 https://www.heroku.com/home
 
-## 3. Ajouter une carte de crédit
+## 1.3. Ajouter une carte de crédit
 
 Depuis votre profil :
 https://dashboard.heroku.com/account
@@ -25,20 +25,20 @@ Les raisons sont simples, sans carte de crédit :
 
 Votre carte ne sera pas débitée tant que vous ne demanderez pas un plugin payant ou que vous ne dépassez pas le temps mensuel offerts en dyno (en gros, restez à un dyno).
 
-## Créer une nouvelle application
+## 1.4. Créer une nouvelle application
 
 (Je l’appellerai "pamela" pour la suite)
 
 https://dashboard.heroku.com/apps
 
-## Configurer cette application
+## 1.5. Configurer cette application
 
 Menu "Settings" :
 * spécifier le(s) nom(s) de domaine (vous aurez de toute façon http://pamela.herokuapp.com)
 
 Note : pour éviter le contenu dupliqué sur les SERP (Google & cp), je recommande d’activer une redirection en rails vers un unique nom de domaine (cf. app/controllers/application_controller.rb#check_host).
 
-## Installer Heroku Toolbelt
+## 1.6. Installer Heroku Toolbelt
 
 L’installer sur votre poste de développement. C'est un package de ~21Mo qui permet d'avoir le client Heroku en ligne de commande (`$ heroku …`).
 
@@ -46,7 +46,7 @@ L’installer sur votre poste de développement. C'est un package de ~21Mo qui p
 $ brew install heroku-toolbelt
 ```
 
-## S’identifier en local
+## 1.7. S’identifier en local
 
 Cela ajoutera votre clé publique à votre compte Heroku :
 
@@ -54,13 +54,13 @@ Cela ajoutera votre clé publique à votre compte Heroku :
 $ heroku login
 ```
 
-## Configurer votre dépôt Github
+## 1.8. Configurer votre dépôt Github
 
 ```
 $ heroku git:remote -a pamela
 ```
 
-## Ajouter l’add-on MySQL
+## 1.9. Ajouter l’add-on MySQL
 
 Pour MySQL, il faut ajouter un add-on au projet. `cleardb` est le nom de l’addon, `ignite` est le nom du plan gratuit :
 
@@ -86,21 +86,21 @@ Note : le plan `ignite` est limité à 5MB. Cela compte les tables et les index
 Tout est prêt pour que vous réalisiez votre premier déploiement.
 
 
-# Premier déploiement sur Heroku
+# 2. Premier déploiement sur Heroku
 
-## Charger les variables d’environnement
+## 2.1. Charger les variables d’environnement
 
 ```
 $ figaro heroku:set -e production
 ```
 
-## Pousser le 1er déploiement
+## 2.2. Pousser le 1er déploiement
 
 ```
 $ git push heroku master
 ```
 
-## Peupler la base de données
+## 2.3. Peupler la base de données
 
 ```
 $ heroku run rake db:schema:load
@@ -115,21 +115,21 @@ $ heroku run rake db:seed SEED=configuration,admins
 $ heroku run rake db:seed SEED=configuration,countries,admins
 ```
 
-# Déploiements sur Heroku
+# 3. Déploiements sur Heroku
 
-## Charger les variables d’environnement
+## 3.1. Charger les variables d’environnement
 
 ```
 $ figaro heroku:set -e production
 ```
 
-## Pousser le déploiement
+## 3.2. Pousser le déploiement
 
 ```
 $ git push heroku master
 ```
 
-## Lancer les migrations
+## 3.3. Lancer les migrations
 
 Tâche optionelle :
 
@@ -140,7 +140,7 @@ $ heroku restart
 
 Le `restart` n’est nécessaire que si le dyno a été lancé. C’est à dire : si une requête a eu lieu entre le déploiement et la fin des migrations. Si vous avez pas mal de visites ou si vous avez configuré Newrelic pour faire un ping HTTP, mieux vaut lancer le `restart`.
 
-## Heroku cheat-sheet
+## 3.4. Heroku cheat-sheet
 
 Les commandes relatives à Heroku, à connaître par cœur :
 
@@ -154,7 +154,7 @@ $ heroku config
 $ figaro heroku:set -e production
 ```
 
-## Heroku Cleardb
+## 3.5. Heroku Cleardb
 
 Pour agir sur la base de données de production, il suffit d’utiliser les accès listés par :
 
