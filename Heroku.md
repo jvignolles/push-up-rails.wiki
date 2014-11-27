@@ -1,0 +1,165 @@
+# Créer une application Heroku
+
+## Prérequis
+
+Prérequis en local :
+* bundler 1.2.0 minimum
+* ruby 1.9.3 minimum : on est sur ruby 2.1.2
+
+Prérequis du projet :
+* un dépôt Github < 600Mo (fair use) : on devrait être à ~10Mo
+* un slug < 300Mo : on devrait être à ~50Mo
+
+## Créer un compte sur Heroku :
+
+https://www.heroku.com/home
+
+## Ajouter une carte de crédit dans votre profil :
+
+https://dashboard.heroku.com/account
+
+Les raisons sont simples, sans carte de crédit :
+* vous êtes limité à 5 apps (vs. 100)
+* vous êtes limité à 2 plugins (même gratuits) : postgresql:dev et pgbackups:plus
+
+Votre carte ne sera pas débitée tant que vous ne demanderez pas un plugin payant ou que vous ne dépassez pas le temps mensuel offerts en dyno (en gros, restez à un dyno).
+
+## Créer une application sur Heroku, que j'appellerai "pamela" pour la suite :
+
+https://dashboard.heroku.com/apps
+
+## Configurer cette application (menu "Settings") :
+* spécifier le(s) nom(s) de domaine (vous aurez de toute façon http://pamela.herokuapp.com)
+
+Note : pour éviter le contenu dupliqué sur les SERP (Google & cp), je recommande d’activer une redirection en rails vers un unique nom de domaine (cf. app/controllers/application_controller.rb#check_host).
+
+## Installer Heroku Toolbelt sur votre poste de développement. C'est un package de ~21Mo qui permet d'avoir le client Heroku en ligne de commande (`$ heroku …`).
+
+```
+$ brew install heroku-toolbelt
+```
+
+## S’identifier en local (cela ajoutera votre clé publique à votre compte Heroku) :
+
+```
+$ heroku login
+```
+
+## Configurer votre dépôt Github :
+
+```
+$ heroku git:remote -a pamela
+```
+
+## Ajouter l’add-on MySQL au projet (`cleardb` est le nom de l’addon, `ignite` est le nom du plan gratuit) :
+
+```
+$ heroku addons:add cleardb:ignite
+Adding cleardb:ignite on pamela... done, v3 (free)
+Use `heroku addons:docs cleardb` to view documentation.
+
+$ heroku config | grep CLEARDB_DATABASE_URL
+CLEARDB_DATABASE_URL: mysql://b3d2b…7?reconnect=true
+```
+
+Copier l’URL, et remplacer le début par `mysql2://…` :
+
+```
+$ heroku config:set DATABASE_URL='mysql2://b3d2b…7?reconnect=true'
+Setting config vars and restarting pamela... done, v4
+DATABASE_URL: mysql2://b3d2b…7?reconnect=true
+```
+
+Note : le plan `ignite` est limité à 5MB. Cela compte les tables et les indexes mêmes vides. Comptez 1.5MB rien que pour le bootstrap. Si vous comptez faire croître votre base de données, vous passerez rapidement sur l’offre payante à $9.99/mois pour 1GB.
+
+Tout est prêt pour que vous réalisiez votre premier déploiement.
+
+
+# Premier déploiement sur Heroku
+
+## Charger les variables d’environnement :
+
+```
+$ figaro heroku:set -e production
+```
+
+## Pousser le 1er déploiement :
+
+```
+$ git push heroku master
+```
+
+## Peupler la base de données :
+
+```
+$ heroku run rake db:schema:load
+$ heroku run rake db:seed
+```
+
+Note, vous pouvez aussi choisir les seeds que vous souhaitez lancer (séparez les noms par des virgules `,`, ces noms sont ceux des fichiers dans `/db/seeds/*` dans le préfix numérique) :
+
+```
+$ heroku run rake db:seed SEED=configuration
+$ heroku run rake db:seed SEED=configuration,admins
+$ heroku run rake db:seed SEED=configuration,countries,admins
+```
+
+# Déploiements sur Heroku
+
+## Charger les variables d’environnement :
+
+```
+$ figaro heroku:set -e production
+```
+
+## Pousser le déploiement :
+
+```
+$ git push heroku master
+```
+
+## Optionnel, lancer les migrations, si besoin :
+
+```
+$ heroku run rake db:migrate
+$ heroku restart
+```
+
+Le `restart` n’est nécessaire que si le dyno a été lancé. C’est à dire : si une requête a eu lieu entre le déploiement et la fin des migrations. Si vous avez pas mal de visites ou si vous avez configuré Newrelic pour faire un ping HTTP, mieux vaut lancer le `restart`.
+
+## Heroku cheat-sheet
+
+Les commandes relatives à Heroku, à connaître par cœur :
+
+```
+$ git push heroku master
+$ heroku logs -t
+$ heroku run rails c
+$ heroku run rake db:migrate
+$ heroku restart
+$ heroku config
+$ figaro heroku:set -e production
+```
+
+## Heroku Cleardb
+
+Pour agir sur la base de données de production, il suffit d’utiliser les accès listés par :
+
+```
+$ heroku config | grep CLEARDB_DATABASE_URL
+CLEARDB_DATABASE_URL:  mysql://bXXXXXXXXXXXX7:8XXXXXX1@eu-cdbr-west-01.cleardb.com/heroku_6XXXXXXXXXXXXX3?reconnect=true
+```
+
+Vous pouvez également retrouver ces accès via l’administration du plugin sur Heroku.
+
+Je vous donne un alias utile pour récupérer un dump de la production :
+
+```
+$ alias hdump='heroku config | grep CLEARDB_DATABASE_URL | `sed "s/^.*\/\/\(.*\):\(.*\)@\(.*\)\/\(.*\)\?.*$/mysqldump --user=\1 --password=\2 --host=\3 \4/"`'
+```
+
+Exemple d’utilisation :
+
+```
+$ hdump > mydump.sql
+```
