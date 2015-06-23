@@ -65,7 +65,7 @@ $ heroku git:remote -a pamela
 Pour MySQL, il faut ajouter un add-on au projet. `cleardb` est le nom de l’addon, `ignite` est le nom du plan gratuit :
 
 ```
-$ heroku addons:add cleardb:ignite
+$ heroku addons:create cleardb:ignite
 Adding cleardb:ignite on pamela... done, v3 (free)
 Use `heroku addons:docs cleardb` to view documentation.
 
